@@ -23,3 +23,7 @@
 - [呈现与验收](seminar-report/references/presentation-and-delivery.md) 覆盖版式、原文定位、配套讲稿及成品试放。
 
 仓库提供流程和原创的假设例子。制作时使用你自己的论文、笔记和可附带的原始材料。
+
+## 个人作品
+
+[查看个人作品索引](portfolio/README.md)，按技能、代码工具、研究案例和独立游戏查找。
