@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>离线汇报 · 原文定位示例</title>
+<style>
+  :root { color-scheme: light; font-family: "Microsoft YaHei", system-ui, sans-serif; color: #192b31; background: #f4f5f0; }
+  body { margin: auto; max-width: 72rem; padding: clamp(1rem, 4vw, 3rem); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid #bbc5bf; padding-bottom: 1rem; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.25rem); }
+  h2 { margin-top: 0; font-size: clamp(1.3rem, 3vw, 2rem); }
+  button { font: inherit; font-weight: 600; padding: .55rem .8rem; border: 1px solid #315d52; border-radius: .3rem; background: #fff; color: #214c42; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .action { color: #fff; background: #23584c; }
+  .reading { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+  article, aside { background: #fff; border: 1px solid #cbd4ce; padding: clamp(1rem, 3vw, 2rem); }
+  aside { max-height: 23rem; overflow: auto; }
+  p { line-height: 1.65; }
+  .selected { background: #e3f1e8; outline: .35rem solid #e3f1e8; }
+  .controls { display: flex; gap: .65rem; align-items: center; }
+  [hidden] { display: none; }
+</style>
+<header>
+  <h1>图书馆延长开放示例</h1>
+  <nav class="controls" aria-label="翻页">
+    <button id="prev">上一页</button>
+    <span id="position" aria-live="polite"></span>
+    <button id="next">下一页</button>
+  </nav>
+</header>
+<div class="reading">
+  <article>
+    <section data-source="record-hours">
+      <h2 tabindex="-1">延长了多久？</h2>
+      <p>示例中，工作日晚间闭馆时间从 21:00 推迟到 22:00，周末开放时间照常。</p>
+    </section>
+    <section data-source="record-visits" hidden>
+      <h2 tabindex="-1">晚间座位变容易找了吗？</h2>
+      <p>试行后 21:00 后有同学继续使用图书馆。入馆记录可以说明额外时段得到使用。若要判断拥挤是否缓解，还需要座位或等候时间的数据。</p>
+    </section>
+    <button id="compare" class="action" aria-controls="source" aria-expanded="false">对照原文</button>
+  </article>
+  <aside id="source" aria-label="示例证据" hidden>
+    <h2>自编示例记录</h2>
+    <p id="record-hours" tabindex="-1"><strong>01 · 试行安排</strong><br>考试周前一周起，周一至周五闭馆由 21:00 改为 22:00，周末照常。</p>
+    <p id="record-visits" tabindex="-1"><strong>02 · 记录范围</strong><br>试行记录显示 21:00 后仍有读者入馆。记录仅含入馆时刻，无座位占用率或等候时间。</p>
+  </aside>
+</div>
+<script>
+  const pages = [...document.querySelectorAll("[data-source]")];
+  const previous = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const position = document.getElementById("position");
+  const compare = document.getElementById("compare");
+  const source = document.getElementById("source");
+  let current = 0;
+
+  function highlightSource(moveFocus = false) {
+    if (source.hidden) return;
+    const target = document.getElementById(pages[current].dataset.source);
+    source.querySelector(".selected")?.classList.remove("selected");
+    target.classList.add("selected");
+    target.scrollIntoView({block: "nearest"});
+    if (moveFocus) target.focus({preventScroll: true});
+  }
+
+  function showPage(index) {
+    current = Math.min(pages.length - 1, Math.max(0, index));
+    pages.forEach((page, i) => { page.hidden = i !== current; });
+    previous.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+    position.textContent = `${current + 1} / ${pages.length}`;
+    highlightSource();
+  }
+
+  previous.addEventListener("click", () => showPage(current - 1));
+  next.addEventListener("click", () => showPage(current + 1));
+  compare.addEventListener("click", () => {
+    source.hidden = !source.hidden;
+    compare.setAttribute("aria-expanded", String(!source.hidden));
+    highlightSource(true);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showPage(current - 1);
+    if (event.key === "ArrowRight") showPage(current + 1);
+    if (event.key === "Escape" && !source.hidden) {
+      compare.click();
+      compare.focus();
+    }
+  });
+  showPage(0);
+</script>
+</html>
